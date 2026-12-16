@@ -25,7 +25,12 @@ def test_pipeline_is_the_frozen_spline_then_the_board_model():
     assert (spline.degree, spline.n_knots, spline.knots, spline.extrapolation, spline.include_bias) == \
         (3, 5, "quantile", "constant", False)
     lr = pipe.steps[2][1]
-    assert (lr.solver, lr.class_weight, lr.C) == ("liblinear", "balanced", 1.0)
+    assert (lr.solver, lr.class_weight) == ("liblinear", "balanced")
+    # scikit-learn 1.10 replaces the default C with alpha = 1 / C.
+    if lr.C == "deprecated":
+        assert lr.alpha == 1.0
+    else:
+        assert lr.C == 1.0
 
 
 def test_knots_come_from_the_training_rows_only():
