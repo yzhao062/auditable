@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- An all-at-once LLM-judge reply that parses to nothing now scores 0 on every metric of `localize/whoandwhen`, as the parser documents; the scorer had ranked its all-zero score vector by a stable descending sort, which credited the gold step by its position in the run. Seven archived replies are affected, and the golden file moves three values: GPT-oss-20B Top-3 0.595 to 0.579 and MRR 0.521 to 0.509, Mistral-Small MRR 0.363 to 0.362. Reported by Sergio Cámara Madrid.
+
 ## 0.5.0 (2026-11-15)
 
 The README now groups the methods by the stage at which they audit (PRE, LIVE, POST), following PyOD's catalogue layout, and presents the six leaderboards as part of that catalogue. Every leaderboard row now names the kind of method it runs.

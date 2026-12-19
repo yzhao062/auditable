@@ -201,3 +201,18 @@ def test_llm_rows_defers_third_party_imports():
     env = dict(os.environ, PYTHONPATH=src)
     proc = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True)
     assert proc.returncode == 0, proc.stderr
+
+
+def test_all_at_once_empty_prediction_scores_zero():
+    """A reply that parses to nothing is a miss, as the parser documents: its all-zero score vector
+    must not take the gold step's position in the run as its rank."""
+    import numpy as np
+
+    from auditable.bench.llm_rows import _rank_metrics, _rank_metrics_by_run
+
+    chunks = [np.zeros(3), np.array([1.0, 2.0, 3.0])]  # run 0 empty (gold step 0); run 1 gold rank 2
+    groups = np.array([0, 0, 0, 1, 1, 1])
+    mistake_row = {0: 0, 1: 4}
+    assert _rank_metrics_by_run(chunks, [True, False], groups, mistake_row) == (0.0, 0.5, 0.25)
+    assert _rank_metrics_by_run(chunks, [False, False], groups, mistake_row) == \
+        _rank_metrics(np.concatenate(chunks), groups, mistake_row)

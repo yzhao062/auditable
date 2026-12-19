@@ -279,6 +279,40 @@ def _rank_metrics(scores: Any, groups: Any, mistake_row: Mapping[int, int]) -> T
     return float(np.mean(top1)), float(np.mean(top3)), float(np.mean(rr))
 
 
+def _rank_metrics_by_run(chunks: Sequence[Any], empty: Sequence[bool], groups: Any,
+                         mistake_row: Mapping[int, int]) -> Tuple[float, float, float]:
+    """``_rank_metrics`` over per-run score chunks, except that a run whose all-at-once prediction is
+    empty (no decisive step and no ranking: a complete parsing failure) scores 0 on every metric, as
+    the parser documents. Its all-zero score vector would otherwise sort into the run's own step order
+    and credit the gold step by its position. Equal to ``_rank_metrics`` when no prediction is empty."""
+    import numpy as np
+
+    groups = np.asarray(groups)
+    if len(empty) != len(chunks) or sum(len(c) for c in chunks) != len(groups):
+        raise ValueError("score chunks, empty flags, and pooled groups do not align")
+    top1: List[bool] = []
+    top3: List[bool] = []
+    rr: List[float] = []
+    start = 0
+    for i, chunk in enumerate(chunks):
+        rows = np.arange(start, start + len(chunk))
+        start += len(chunk)
+        run_id = int(groups[rows[0]])
+        if not np.array_equal(np.where(groups == run_id)[0], rows):
+            raise ValueError(f"run {i}: its steps are not exactly one pooled group")
+        if empty[i]:
+            top1.append(False)
+            top3.append(False)
+            rr.append(0.0)
+            continue
+        order = rows[np.argsort(-np.asarray(chunk, dtype=float), kind="stable")]
+        rank = int(np.where(order == mistake_row[run_id])[0][0]) + 1
+        top1.append(rank == 1)
+        top3.append(rank <= 3)
+        rr.append(1.0 / rank)
+    return float(np.mean(top1)), float(np.mean(top3)), float(np.mean(rr))
+
+
 def _runs_with_texts(population: Any) -> List[Any]:
     from auditable.featurize import normalize_trace
 
@@ -370,7 +404,7 @@ def score_llm_entry(entry: Entry, population: Any, cache_dir: Optional[str] = No
     # One judge (and one in-memory PredictionCache) per run: Who&When has two pairs of runs
     # with identical steps and text whose recorded answers differ.
     if protocol == "all_at_once":
-        chunks = []
+        chunks, empty = [], []
         for i, (run, rec) in enumerate(zip(runs, recorded)):
             judge = entry.make(backend=ReplayBackend([rec["raw"]], method=protocol, model=model))
             pred = judge.predict(run)
@@ -379,7 +413,8 @@ def score_llm_entry(entry: Entry, population: Any, cache_dir: Optional[str] = No
             if list(pred["ranking"]) != list(rec["ranking"]):
                 raise _mismatch(entry.key, i, "ranking", pred["ranking"], rec["ranking"])
             chunks.append(judge.step_scores(run))
-        metrics = _rank_metrics(np.concatenate(chunks), groups, mistake_row)
+            empty.append(pred["top"] is None and not list(pred["ranking"]))
+        metrics = _rank_metrics_by_run(chunks, empty, groups, mistake_row)
         return dict(zip(_METRICS, (float(v) for v in metrics)))
 
     hits: List[float] = []

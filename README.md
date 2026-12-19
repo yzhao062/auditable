@@ -356,7 +356,7 @@ The best rule scanner (F1 about 0.65) and an LLM judge (about 0.70) edge out fla
 | 11 | LLM judge | `llm-judge binary-search (gemini)` | LLM judge, binary-search | 0.357 | 0.357 | 0.357 |
 | 14 | LLM judge | `llm-judge all-at-once (qwen3-32b)` | LLM judge, all-at-once | 0.349 | 0.659 | 0.541 |
 | 15 | LLM judge | `llm-judge step-by-step (gemini)` | LLM judge, step-by-step | 0.341 | 0.341 | 0.341 |
-| 16 | LLM judge | `llm-judge all-at-once (gpt-oss-20b)` | LLM judge, all-at-once | 0.333 | 0.595 | 0.521 |
+| 16 | LLM judge | `llm-judge all-at-once (gpt-oss-20b)` | LLM judge, all-at-once | 0.333 | 0.579 | 0.509 |
 | 16 | LLM judge | `llm-judge all-at-once (llama-3.3-70b)` | LLM judge, all-at-once | 0.333 | 0.579 | 0.515 |
 | 18 | LLM judge | `llm-judge step-by-step (deepseek-r1)` | LLM judge, step-by-step | 0.317 | 0.317 | 0.317 |
 | 19 | LLM judge | `llm-judge step-by-step (qwen3-32b)` | LLM judge, step-by-step | 0.254 | 0.254 | 0.254 |
@@ -372,7 +372,7 @@ The best rule scanner (F1 about 0.65) and an LLM judge (about 0.70) edge out fla
 | 29 | Rule | `auditable (blast)` | Blast radius (downstream reach) | 0.159 | 0.516 | 0.407 |
 | 29 | LLM judge | `llm-judge binary-search (gemma-3-12b)` | LLM judge, binary-search | 0.159 | 0.159 | 0.159 |
 | 29 | Supervised | `position` | Early-fault position prior | 0.159 | 0.516 | 0.407 |
-| 32 | LLM judge | `llm-judge all-at-once (mistral-small)` | LLM judge, all-at-once | 0.135 | 0.421 | 0.363 |
+| 32 | LLM judge | `llm-judge all-at-once (mistral-small)` | LLM judge, all-at-once | 0.135 | 0.421 | 0.362 |
 | 33 | LLM judge | `llm-judge all-at-once (nova-micro)` | LLM judge, all-at-once | 0.127 | 0.397 | 0.342 |
 | 33 | LLM judge | `llm-judge binary-search (qwen3-32b)` | LLM judge, binary-search | 0.127 | 0.127 | 0.127 |
 | 35 | Baseline | `random` (control) | Random step scores | 0.119 | 0.346 | 0.324 |
